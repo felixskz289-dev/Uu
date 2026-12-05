@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Школьный портал — Домашние задания</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #2d3748;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header {
+    background: white;
+    border-radius: 16px;
+    padding: 24px 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  header h1 { font-size: 24px; color: #4c51bf; }
+  header p { color: #718096; font-size: 14px; }
+  .stats { display: flex; gap: 20px; }
+  .stat {
+    text-align: center;
+    background: #f7fafc;
+    padding: 10px 18px;
+    border-radius: 10px;
+  }
+  .stat b { display: block; font-size: 22px; color: #4c51bf; }
+  .stat span { font-size: 12px; color: #718096; }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  }
+  .card h2 {
+    font-size: 18px;
+    margin-bottom: 18px;
+    color: #2d3748;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #667eea;
+  }
+  textarea { resize: vertical; min-height: 70px; grid-column: 1 / -1; }
+
+  button {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    font-family: inherit;
+  }
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(102,126,234,0.4);
+  }
+  button:active { transform: translateY(0); }
+  .btn-full { width: 100%; margin-top: 12px; }
+
+  .filters { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+
+  .hw-list { display: grid; gap: 14px; }
+  .hw-item {
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px 20px;
+    transition: all 0.2s;
+    background: #fdfdff;
+  }
+  .hw-item:hover { border-color: #a3bffa; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .hw-item.done { opacity: 0.6; background: #f0fff4; border-color: #9ae6b4; }
+  .hw-item.done .hw-title { text-decoration: line-through; }
+
+  .hw-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .hw-title { font-size: 16px; font-weight: 700; color: #2d3748; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .badge.class { background: #e0e7ff; color: #4c51bf; }
+  .badge.subject { background: #fef3c7; color: #b45309; }
+  .badge.date { background: #e6fffa; color: #2c7a7b; }
+  .hw-desc { color: #4a5568; font-size: 14px; margin-bottom: 14px; line-height: 1.5; white-space: pre-wrap; }
+
+  .hw-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hw-actions button {
+    padding: 8px 16px;
+    font-size: 13px;
+    flex: 0 0 auto;
+  }
+  .btn-done { background: linear-gradient(135deg, #48bb78, #38a169); }
+  .btn-done.active { background: #a0aec0; }
+  .btn-del { background: linear-gradient(135deg, #fc8181, #e53e3e); }
+
+  .empty {
+    text-align: center;
+    padding: 40px;
+    color: #a0aec0;
+    font-size: 15px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #2d3748;
+    color: white;
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  @media (max-width: 600px) {
+    header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>📚 Школьный портал</h1>
+      <p>Трекер домашних заданий для учителя</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statTotal">0</b><span>всего</span></div>
+      <div class="stat"><b id="statDone">0</b><span>выполнено</span></div>
+      <div class="stat"><b id="statLeft">0</b><span>осталось</span></div>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>➕ Выдать домашнее задание</h2>
+    <div class="form-grid">
+      <input id="inpClass" placeholder="Класс (напр. 7А)" list="classes">
+      <input id="inpSubject" placeholder="Предмет" list="subjects">
+      <input id="inpDate" type="date">
+      <input id="inpTitle" placeholder="Тема / задание" style="grid-column: 1 / -1;">
+      <textarea id="inpDesc" placeholder="Подробное описание задания..."></textarea>
+    </div>
+    <datalist id="classes">
+      <option>5А</option><option>5Б</option><option>6А</option>
+      <option>7А</option><option>7Б</option><option>8А</option>
+      <option>9А</option><option>10А</option><option>11А</option>
+    </datalist>
+    <datalist id="subjects">
+      <option>Математика</option><option>Русский язык</option>
+      <option>Литература</option><option>История</option>
+      <option>География</option><option>Биология</option>
+      <option>Физика</option><option>Химия</option>
+      <option>Английский язык</option><option>Информатика</option>
+    </datalist>
+    <button class="btn-full" onclick="addHW()">Выдать задание</button>
+  </div>
+
+  <div class="card">
+    <h2>📋 Список заданий</h2>
+    <div class="filters">
+      <select id="filterClass" onchange="render()" style="max-width:160px;">
+        <option value="">Все классы</option>
+      </select>
+      <select id="filterSubject" onchange="render()" style="max-width:180px;">
+        <option value="">Все предметы</option>
+      </select>
+    </div>
+    <div class="hw-list" id="hwList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let hw = JSON.parse(localStorage.getItem('school_hw') || '[]');
+  let nextId = JSON.parse(localStorage.getItem('school_hw_next') || '1');
+
+  function save() {
+    localStorage.setItem('school_hw', JSON.stringify(hw));
+    localStorage.setItem('school_hw_next', JSON.stringify(nextId));
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function addHW() {
+    const cls = document.getElementById('inpClass').value.trim();
+    const subj = document.getElementById('inpSubject').value.trim();
+    const date = document.getElementById('inpDate').value;
+    const title = document.getElementById('inpTitle').value.trim();
+    const desc = document.getElementById('inpDesc').value.trim();
+
+    if (!cls || !subj || !title) {
+      toast('⚠️ Заполните класс, предмет и тему');
+      return;
+    }
+    hw.push({
+      id: nextId++,
+      cls, subj, date, title, desc,
+      done: false,
+      created: Date.now()
+    });
+    document.getElementById('inpTitle').value = '';
+    document.getElementById('inpDesc').value = '';
+    save();
+    refreshFilters();
+    render();
+    toast('✅ Задание выдано!');
+  }
+
+  function toggleDone(id) {
+    const item = hw.find(x => x.id === id);
+    if (item) { item.done = !item.done; save(); render(); }
+  }
+
+  function removeHW(id) {
+    if (!confirm('Удалить задание?')) return;
+    hw = hw.filter(x => x.id !== id);
+    save();
+    refreshFilters();
+    render();
+    toast('🗑 Задание удалено');
+  }
+
+  function refreshFilters() {
+    const classes = [...new Set(hw.map(x => x.cls))].sort();
+    const subjects = [...new Set(hw.map(x => x.subj))].sort();
+    const fc = document.getElementById('filterClass');
+    const fs = document.getElementById('filterSubject');
+    const curC = fc.value, curS = fs.value;
+    fc.innerHTML = '<option value="">Все классы</option>' +
+      classes.map(c => `<option>${esc(c)}</option>`).join('');
+    fs.innerHTML = '<option value="">Все предметы</option>' +
+      subjects.map(s => `<option>${esc(s)}</option>`).join('');
+    fc.value = curC; fs.value = curS;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, m => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[m]));
+  }
+
+  function render() {
+    const fc = document.getElementById('filterClass').value;
+    const fs = document.getElementById('filterSubject').value;
+    const list = document.getElementById('hwList');
+
+    let filtered = hw.filter(x =>
+      (!fc || x.cls === fc) && (!fs || x.subj === fs)
+    ).sort((a,b) => a.done - b.done || b.created - a.created);
+
+    const doneCount = hw.filter(x => x.done).length;
+    document.getElementById('statTotal').textContent = hw.length;
+    document.getElementById('statDone').textContent = doneCount;
+    document.getElementById('statLeft').textContent = hw.length - doneCount;
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty">📭 Пока нет заданий. Добавьте первое выше!</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(x => `
+      <div class="hw-item ${x.done ? 'done' : ''}">
+        <div class="hw-head">
+          <div class="hw-title">${esc(x.title)}</div>
+          <div class="badges">
+            <span class="badge class">${esc(x.cls)}</span>
+            <span class="badge subject">${esc(x.subj)}</span>
+            ${x.date ? `<span class="badge date">📅 ${esc(x.date)}</span>` : ''}
+          </div>
+        </div>
+        ${x.desc ? `<div class="hw-desc">${esc(x.desc)}</div>` : ''}
+        <div class="hw-actions">
+          <button class="btn-done ${x.done ? 'active' : ''}" onclick="toggleDone(${x.id})">
+            ${x.done ? '↩️ Вернуть' : '✅ Выполнено'}
+          </button>
+          <button class="btn-del" onclick="removeHW(${x.id})">🗑 Удалить</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('inpDate').valueAsDate = new Date();
+  refreshFilters();
+  render();
+</script>
+</body>
+</html>
